@@ -1,0 +1,14 @@
+{
+  "name": "callscubes-n8n",
+  "version": "1.0.0",
+  "description": "Calls Cubes n8n automation server",
+  "scripts": {
+    "start": "n8n start"
+  },
+  "dependencies": {
+    "n8n": "^1.73.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

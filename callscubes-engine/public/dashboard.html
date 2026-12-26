@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calls Cubes - Admin Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1117;--surface:#1a1d27;--surface2:#242836;--border:#2e3348;--primary:#6c5ce7;--primary-light:#a29bfe;--accent:#00cec9;--green:#00b894;--red:#d63031;--orange:#fdcb6e;--text:#e0e0e0;--text2:#8892b0;--text3:#5a6380}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--primary-light);text-decoration:none}
+
+/* Layout */
+.sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:var(--surface);border-right:1px solid var(--border);padding:20px 0;z-index:10;display:flex;flex-direction:column}
+.sidebar .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.sidebar .logo h1{font-size:18px;color:var(--primary-light);letter-spacing:1px}
+.sidebar .logo span{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:2px}
+.sidebar nav{flex:1;overflow-y:auto}
+.sidebar nav a{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--text2);font-size:14px;transition:all .2s}
+.sidebar nav a:hover,.sidebar nav a.active{background:var(--surface2);color:var(--text);border-right:3px solid var(--primary)}
+.sidebar nav a .icon{width:18px;text-align:center}
+.sidebar .status{padding:15px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)}
+.sidebar .status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px}
+
+.main{margin-left:220px;padding:24px 32px}
+.main h2{font-size:22px;margin-bottom:20px;color:var(--text)}
+
+/* Stats Cards */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.stat-card .label{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.stat-card .value{font-size:28px;font-weight:700;color:var(--text)}
+.stat-card .sub{font-size:12px;color:var(--text2);margin-top:4px}
+.stat-card.green .value{color:var(--green)}
+.stat-card.purple .value{color:var(--primary-light)}
+.stat-card.orange .value{color:var(--orange)}
+.stat-card.accent .value{color:var(--accent)}
+
+/* Tables */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:24px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card-header h3{font-size:16px;color:var(--text)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 12px;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border)}
+tr:hover td{background:var(--surface2)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge.active{background:rgba(0,184,148,.15);color:var(--green)}
+.badge.inactive{background:rgba(214,48,49,.15);color:var(--red)}
+.badge.telnyx{background:rgba(108,92,231,.15);color:var(--primary-light)}
+.badge.twilio{background:rgba(214,48,49,.15);color:#e17055}
+.badge.sip{background:rgba(0,206,201,.15);color:var(--accent)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-light)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary-light)}
+
+/* Modal */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:100;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:560px;max-width:95vw;max-height:85vh;overflow-y:auto;padding:28px}
+.modal h3{font-size:18px;margin-bottom:20px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;outline:none}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary)}
+.form-group select{appearance:none;cursor:pointer}
+.form-group .help{font-size:11px;color:var(--text3);margin-top:4px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+
+/* Section content */
+.section{display:none}
+.section.active{display:block}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 24px;border-radius:10px;font-size:13px;z-index:200;animation:slideUp .3s ease;color:#fff}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Live calls pulse */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.5s infinite;margin-right:6px}
+
+/* Empty state */
+.empty{text-align:center;padding:40px;color:var(--text3)}
+.empty .icon{font-size:40px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <h1>CALLS CUBES</h1>
+    <span>Engine Dashboard</span>
+  </div>
+  <nav>
+    <a href="#" data-section="overview" class="active"><span class="icon">&#9632;</span> Overview</a>
+    <a href="#" data-section="carriers"><span class="icon">&#9742;</span> Carriers</a>
+    <a href="#" data-section="dids"><span class="icon">&#9743;</span> DIDs</a>
+    <a href="#" data-section="routes"><span class="icon">&#8644;</span> Buyer Routes</a>
+    <a href="#" data-section="calls"><span class="icon">&#9990;</span> Call Records</a>
+    <a href="#" data-section="live"><span class="icon">&#9679;</span> Live Calls</a>
+    <a href="#" data-section="campaigns"><span class="icon">&#9733;</span> Campaigns</a>
+    <a href="#" data-section="buyers"><span class="icon">&#9830;</span> Buyers</a>
+  </nav>
+  <div class="status">
+    <span class="dot"></span> Engine Online
+  </div>
+</div>
+
+<div class="main">
+  <!-- OVERVIEW -->
+  <div class="section active" id="sec-overview">
+    <h2>Dashboard Overview</h2>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="card">
+      <div class="card-header"><h3>Today's Performance</h3></div>
+      <div class="stats-grid" id="today-stats"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>This Week</h3></div>
+      <div class="stats-grid" id="week-stats"></div>
+    </div>
+  </div>
+
+  <!-- CARRIERS -->
+  <div class="section" id="sec-carriers">
+    <h2>Carriers</h2>
+    <div class="card">
+      <div class="card-header">
+        <h3>Carrier Connections</h3>
+        <button class="btn btn-primary" onclick="openCarrierModal()">+ Add Carrier</button>
+      </div>
+      <table>
+        <thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Host / Key</th><th>In $/min</th><th>Out $/min</th><th>Max Conc.</th><th>Actions</th></tr></thead>
+        <tbody id="carriers-table"></tbody>
+      </table>
+      <div class="empty" id="carriers-empty" style="display:none"><div class="icon">&#9742;</div>No carriers configured.<br>Add your first VoIP carrier to start routing calls.</div>
+    </div>
+  </div>
+
+  <!-- DIDs -->
+  <div class="section" id="sec-dids">
+    <h2>DIDs (Phone Numbers)</h2>
+    <div class="card">
+      <div class="card-header">
+        <h3>Tracking Numbers</h3>
+        <button class="btn btn-primary" onclick="openDIDModal()">+ Add DID</button>
+      </div>
+      <table>
+        <thead><tr><th>Number</th><th>Carrier</th><th>Campaign</th><th>Label</th><th>Type</th><th>$/mo</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="dids-table"></tbody>
+      </table>
+      <div class="empty" id="dids-empty" style="display:none"><div class="icon">&#9743;</div>No DIDs assigned.<br>Add phone numbers to track campaigns.</div>
+    </div>
+  </div>
+
+  <!-- ROUTES -->
+  <div class="section" id="sec-routes">
+    <h2>Buyer Routes</h2>
+    <div class="card">
+      <div class="card-header">
+        <h3>Call Routing Rules</h3>
+        <button class="btn btn-primary" onclick="openRouteModal()">+ Add Route</button>
+      </div>
+      <table>
+        <thead><tr><th>Campaign</th><th>Buyer</th><th>Destination</th><th>Weight</th><th>Bid</th><th>Daily Cap</th><th>Min Dur</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="routes-table"></tbody>
+      </table>
+      <div class="empty" id="routes-empty" style="display:none"><div class="icon">&#8644;</div>No buyer routes configured.<br>Set up routes to connect calls with buyers.</div>
+    </div>
+  </div>
+
+  <!-- CALLS -->
+  <div class="section" id="sec-calls">
+    <h2>Call Records</h2>
+    <div class="card">
+      <div class="card-header"><h3>Recent Calls</h3></div>
+      <table>
+        <thead><tr><th>Time</th><th>Caller</th><th>DID</th><th>Buyer</th><th>Duration</th><th>Talk</th><th>Billable</th><th>Revenue</th><th>Cost</th><th>Profit</th><th>Status</th></tr></thead>
+        <tbody id="calls-table"></tbody>
+      </table>
+      <div class="empty" id="calls-empty" style="display:none"><div class="icon">&#9990;</div>No calls yet.<br>Calls will appear here once DIDs receive traffic.</div>
+    </div>
+  </div>
+
+  <!-- LIVE -->
+  <div class="section" id="sec-live">
+    <h2><span class="live-dot"></span> Live Calls</h2>
+    <div class="card">
+      <div class="card-header"><h3>Active Calls</h3><button class="btn btn-outline btn-sm" onclick="loadLive()">Refresh</button></div>
+      <table>
+        <thead><tr><th>Call SID</th><th>Caller</th><th>DID</th><th>Buyer</th><th>Started</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="live-table"></tbody>
+      </table>
+      <div class="empty" id="live-empty" style="display:none"><div class="icon">&#9679;</div>No active calls right now.</div>
+    </div>
+  </div>
+
+  <!-- CAMPAIGNS -->
+  <div class="section" id="sec-campaigns">
+    <h2>Campaigns</h2>
+    <div class="card">
+      <div class="card-header"><h3>All Campaigns</h3></div>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Vertical</th><th>Payout</th><th>Status</th><th>Created</th></tr></thead>
+        <tbody id="campaigns-table"></tbody>
+      </table>
+      <div class="empty" id="campaigns-empty" style="display:none"><div class="icon">&#9733;</div>No campaigns yet.</div>
+    </div>
+  </div>
+
+  <!-- BUYERS -->
+  <div class="section" id="sec-buyers">
+    <h2>Buyers</h2>
+    <div class="card">
+      <div class="card-header"><h3>All Buyers</h3></div>
+      <table>
+        <thead><tr><th>ID</th><th>Company</th><th>Contact</th><th>Email</th><th>Phone</th><th>Status</th></tr></thead>
+        <tbody id="buyers-table"></tbody>
+      </table>
+      <div class="empty" id="buyers-empty" style="display:none"><div class="icon">&#9830;</div>No buyers yet.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CARRIER MODAL -->
+<div class="modal-overlay" id="carrier-modal">
+  <div class="modal">
+    <h3 id="carrier-modal-title">Add Carrier</h3>
+    <input type="hidden" id="carrier-edit-id">
+    <div class="form-group">
+      <label>Carrier Name</label>
+      <input type="text" id="c-name" placeholder="e.g. Telnyx Primary, My VoIP">
+    </div>
+    <div class="form-group">
+      <label>Type</label>
+      <select id="c-type" onchange="toggleCarrierFields()">
+        <option value="telnyx">Telnyx (Primary Call Control)</option>
+        <option value="sip">VoIP Vendor via Telnyx BYOC</option>
+        <option value="twilio">Twilio</option>
+      </select>
+      <div class="help" id="c-type-help">Primary: Telnyx owns DIDs. BYOC: your VoIP vendor (Pprimo/etc) owns DIDs, calls route through Telnyx for Call Control.</div>
+    </div>
+    <div id="telnyx-fields">
+      <div class="form-group">
+        <label>Telnyx API Key</label>
+        <input type="text" id="c-apikey" placeholder="KEYxxxxx">
+      </div>
+      <div class="form-group">
+        <label>Telnyx App ID (Call Control)</label>
+        <input type="text" id="c-appid" placeholder="App ID from Telnyx portal">
+      </div>
+    </div>
+    <div id="twilio-fields" style="display:none">
+      <div class="form-group">
+        <label>Twilio Account SID</label>
+        <input type="text" id="c-twsid" placeholder="ACxxxxx">
+      </div>
+      <div class="form-group">
+        <label>Twilio Auth Token</label>
+        <input type="text" id="c-twtoken" placeholder="Auth token">
+      </div>
+    </div>
+    <div id="sip-fields" style="display:none">
+      <div class="form-group" style="background:rgba(108,92,231,.1);border:1px solid rgba(108,92,231,.3);border-radius:8px;padding:14px">
+        <label style="color:var(--primary-light)">&#9881; Telnyx BYOC Auto-Provisioning (Two-Way)</label>
+        <p style="font-size:12px;color:var(--text2);margin-top:6px;line-height:1.5">
+          <strong style="color:var(--green)">Inbound:</strong> Telnyx will auto-generate SIP credentials you paste into your vendor's portal so their DIDs deliver calls to Telnyx.<br>
+          <strong style="color:var(--orange)">Outbound:</strong> Telnyx will use the vendor SIP credentials below to route outbound calls through your vendor's network.
+        </p>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;text-transform:none;font-size:13px;color:var(--text)">
+          <input type="checkbox" id="c-byoc" checked style="width:auto"> Auto-provision Telnyx connections
+        </label>
+      </div>
+      <div style="background:rgba(253,121,168,.06);border:1px solid rgba(253,121,168,.25);border-radius:8px;padding:14px;margin-bottom:14px">
+        <div style="font-size:13px;font-weight:600;color:var(--orange);margin-bottom:8px">Vendor Outbound SIP (required for outbound calls)</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:10px">These are credentials your VoIP vendor gave you for terminating outbound calls. Telnyx uses them to send calls to your vendor.</div>
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:8px">
+            <label>Vendor SIP Host</label>
+            <input type="text" id="c-siphost" placeholder="e.g. sip.pprimo.com">
+          </div>
+          <div class="form-group" style="margin-bottom:8px">
+            <label>Vendor SIP Port</label>
+            <input type="number" id="c-sipport" placeholder="5060" value="5060">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0">
+            <label>Vendor SIP Username</label>
+            <input type="text" id="c-sipuser" placeholder="Username vendor gave you">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>Vendor SIP Password</label>
+            <input type="text" id="c-sippass" placeholder="Password vendor gave you">
+          </div>
+        </div>
+        <div class="help" style="margin-top:8px">Leave blank if vendor uses IP whitelist only &mdash; inbound will still provision, outbound will skip.</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Cost/min Inbound ($)</label>
+        <input type="number" id="c-costin" step="0.001" placeholder="0.007">
+      </div>
+      <div class="form-group">
+        <label>Cost/min Outbound ($)</label>
+        <input type="number" id="c-costout" step="0.001" placeholder="0.007">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Max Concurrent Calls</label>
+        <input type="number" id="c-maxconc" placeholder="50" value="50">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="c-status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Notes</label>
+      <textarea id="c-notes" rows="2" placeholder="Optional notes..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('carrier-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCarrier()">Save Carrier</button>
+    </div>
+  </div>
+</div>
+
+<!-- BYOC CREDENTIALS MODAL -->
+<div class="modal-overlay" id="byoc-modal">
+  <div class="modal" style="max-width:680px">
+    <h3>&#9989; Telnyx BYOC Connections Created</h3>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:14px">
+      Two-way BYOC provisioned for <strong id="byoc-carrier-name" style="color:var(--primary-light)"></strong>. Inbound creds are below &mdash; copy them into the vendor portal.
+    </p>
+
+    <!-- INBOUND SECTION -->
+    <div style="background:rgba(0,184,148,.08);border:1px solid rgba(0,184,148,.3);border-radius:8px;padding:14px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="background:var(--green);color:#000;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700">INBOUND</span>
+        <span style="font-size:13px;color:var(--text)">Vendor &rarr; Telnyx (paste into vendor portal)</span>
+      </div>
+      <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px">Telnyx Credential Connection ID</div>
+      <div id="byoc-conn-id" style="font-family:monospace;font-size:11px;color:var(--green);margin-bottom:12px"></div>
+      <div class="form-group" style="margin-bottom:10px">
+        <label>SIP Hostname</label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="byoc-sip-host" readonly style="flex:1;font-family:monospace">
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyBYOCField('byoc-sip-host')">Copy</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:10px">
+          <label>SIP Port</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="byoc-sip-port" readonly style="flex:1;font-family:monospace">
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyBYOCField('byoc-sip-port')">Copy</button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:10px">
+          <label>SIP Username</label>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="byoc-sip-user" readonly style="flex:1;font-family:monospace">
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyBYOCField('byoc-sip-user')">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label>SIP Password <span style="color:var(--orange);font-weight:400;text-transform:none;font-size:11px">&mdash; shown once, save it now</span></label>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="byoc-sip-pass" readonly style="flex:1;font-family:monospace">
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyBYOCField('byoc-sip-pass')">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTBOUND SECTION -->
+    <div id="byoc-outbound-section" style="background:rgba(253,121,168,.06);border:1px solid rgba(253,121,168,.3);border-radius:8px;padding:14px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="background:var(--orange);color:#000;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700">OUTBOUND</span>
+        <span style="font-size:13px;color:var(--text)">Telnyx &rarr; Vendor (already wired)</span>
+      </div>
+      <div id="byoc-outbound-status" style="font-size:13px;margin-bottom:10px"></div>
+      <div style="display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:12px">
+        <div style="color:var(--text2)">Vendor SIP:</div>
+        <div id="byoc-outbound-host" style="font-family:monospace;color:var(--text)"></div>
+        <div style="color:var(--text2)">Auth Username:</div>
+        <div id="byoc-outbound-user" style="font-family:monospace;color:var(--text)"></div>
+        <div style="color:var(--text2)">FQDN Connection:</div>
+        <div id="byoc-outbound-conn" style="font-family:monospace;color:var(--text);font-size:11px"></div>
+        <div style="color:var(--text2)">Outbound Voice Profile:</div>
+        <div id="byoc-outbound-ovp" style="font-family:monospace;color:var(--text);font-size:11px"></div>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Webhook URL <span style="color:var(--text2);font-weight:400;text-transform:none;font-size:11px">&mdash; already configured in Telnyx</span></label>
+      <div style="display:flex;gap:6px">
+        <input type="text" id="byoc-webhook" readonly style="flex:1;font-family:monospace;font-size:11px">
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyBYOCField('byoc-webhook')">Copy</button>
+      </div>
+    </div>
+
+    <div style="background:rgba(108,92,231,.08);border:1px solid rgba(108,92,231,.25);border-radius:8px;padding:12px">
+      <div style="font-weight:600;color:var(--primary-light);margin-bottom:6px;font-size:13px">Next steps in your vendor portal:</div>
+      <ol style="margin:0;padding-left:20px;font-size:12px;color:var(--text2);line-height:1.7">
+        <li>Open your VoIP vendor's admin portal (Pprimo / other)</li>
+        <li>Create an outbound SIP trunk pointing to <code>sip.telnyx.com:5060</code></li>
+        <li>Enter the INBOUND username + password above for SIP authentication</li>
+        <li>Point your DIDs at this trunk &mdash; inbound calls will hit Telnyx, which webhooks CallsCubes</li>
+        <li>Outbound is already wired &mdash; your engine can place calls via Telnyx and they'll terminate through this vendor</li>
+      </ol>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="closeModal('byoc-modal')">I've Saved the Inbound Password &mdash; Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- DID MODAL -->
+<div class="modal-overlay" id="did-modal">
+  <div class="modal">
+    <h3 id="did-modal-title">Add DID</h3>
+    <input type="hidden" id="did-edit-id">
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="text" id="d-number" placeholder="+18005551234">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Carrier</label>
+        <select id="d-carrier"></select>
+      </div>
+      <div class="form-group">
+        <label>Campaign</label>
+        <select id="d-campaign"><option value="">-- None --</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Label</label>
+        <input type="text" id="d-label" placeholder="e.g. Medicare TX">
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="d-type">
+          <option value="tracking">Tracking</option>
+          <option value="toll-free">Toll-Free</option>
+          <option value="local">Local</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Monthly Cost ($)</label>
+        <input type="number" id="d-cost" step="0.01" placeholder="1.00">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="d-status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('did-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDID()">Save DID</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROUTE MODAL -->
+<div class="modal-overlay" id="route-modal">
+  <div class="modal">
+    <h3 id="route-modal-title">Add Buyer Route</h3>
+    <input type="hidden" id="r-edit-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Campaign</label>
+        <select id="r-campaign"></select>
+      </div>
+      <div class="form-group">
+        <label>Buyer</label>
+        <select id="r-buyer"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Destination Number</label>
+      <input type="text" id="r-dest" placeholder="+18005559999">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Weight (1-100)</label>
+        <input type="number" id="r-weight" value="100" min="1" max="100">
+      </div>
+      <div class="form-group">
+        <label>Bid per Call ($)</label>
+        <input type="number" id="r-bid" step="0.01" placeholder="35.00">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Daily Cap (0=unlimited)</label>
+        <input type="number" id="r-dcap" value="0">
+      </div>
+      <div class="form-group">
+        <label>Monthly Cap (0=unlimited)</label>
+        <input type="number" id="r-mcap" value="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Concurrent Cap</label>
+        <input type="number" id="r-conc" value="10">
+      </div>
+      <div class="form-group">
+        <label>Min Duration for Billing (sec)</label>
+        <input type="number" id="r-mindur" value="120">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Priority (1=highest)</label>
+        <input type="number" id="r-priority" value="1" min="1">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="r-status">
+          <option value="active">Active</option>
+          <option value="paused">Paused</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('route-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRoute()">Save Route</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin + '/api';
+let carriersCache = [], campaignsCache = [], buyersCache = [];
+
+// Navigation
+document.querySelectorAll('.sidebar nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('.sidebar nav a').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + a.dataset.section).classList.add('active');
+    loadSection(a.dataset.section);
+  });
+});
+
+function loadSection(name) {
+  const loaders = {overview:loadOverview, carriers:loadCarriers, dids:loadDIDs, routes:loadRoutes, calls:loadCalls, live:loadLive, campaigns:loadCampaigns, buyers:loadBuyers};
+  if (loaders[name]) loaders[name]();
+}
+
+// Toast
+function toast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// Modal
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// API helpers
+async function api(path, opts={}) {
+  const res = await fetch(API + path, {headers:{'Content-Type':'application/json'}, ...opts});
+  return res.json();
+}
+
+// ============ OVERVIEW ============
+async function loadOverview() {
+  const d = await api('/phone/dashboard');
+  if (!d.success) return;
+  const db = d.dashboard;
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card purple"><div class="label">Carriers</div><div class="value">${db.carriers}</div></div>
+    <div class="stat-card accent"><div class="label">DIDs</div><div class="value">${db.dids}</div></div>
+    <div class="stat-card green"><div class="label">Buyer Routes</div><div class="value">${db.routes}</div></div>
+    <div class="stat-card orange"><div class="label">Live Calls</div><div class="value">${db.liveCalls}</div></div>
+  `;
+  renderPeriodStats('today-stats', db.today);
+  renderPeriodStats('week-stats', db.week);
+}
+
+function renderPeriodStats(id, s) {
+  document.getElementById(id).innerHTML = `
+    <div class="stat-card"><div class="label">Total Calls</div><div class="value">${s.total_calls}</div><div class="sub">${s.billable_calls} billable</div></div>
+    <div class="stat-card green"><div class="label">Revenue</div><div class="value">$${parseFloat(s.total_revenue||0).toFixed(2)}</div></div>
+    <div class="stat-card"><div class="label">Payouts</div><div class="value">$${parseFloat(s.total_payout||0).toFixed(2)}</div></div>
+    <div class="stat-card"><div class="label">Carrier Cost</div><div class="value">$${parseFloat(s.total_carrier_cost||0).toFixed(4)}</div></div>
+    <div class="stat-card green"><div class="label">Profit</div><div class="value">$${parseFloat(s.total_profit||0).toFixed(2)}</div></div>
+    <div class="stat-card"><div class="label">Avg Duration</div><div class="value">${Math.round(s.avg_duration||0)}s</div><div class="sub">${Math.round(s.avg_talk_time||0)}s talk</div></div>
+  `;
+}
+
+// ============ CARRIERS ============
+async function loadCarriers() {
+  const d = await api('/phone/carriers');
+  carriersCache = d.carriers || [];
+  const tb = document.getElementById('carriers-table');
+  const em = document.getElementById('carriers-empty');
+  if (!carriersCache.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = carriersCache.map(c => {
+    let ident = '-';
+    let typeLabel = c.type;
+    if (c.type === 'telnyx') ident = 'KEY..' + esc((c.api_key||'').slice(-8));
+    else if (c.type === 'twilio') ident = 'AC..' + esc((c.twilio_account_sid||'').slice(-6));
+    else if (c.type === 'sip') {
+      if (c.telnyx_connection_id) {
+        typeLabel = 'BYOC';
+        ident = esc(c.sip_username||'') + ' &rarr; ' + esc(c.sip_host||'sip.telnyx.com');
+      } else {
+        ident = esc(c.sip_host||'-');
+      }
+    }
+    return `<tr>
+    <td><strong>${esc(c.name)}</strong></td>
+    <td><span class="badge ${c.type}">${typeLabel}</span></td>
+    <td><span class="badge ${c.status}">${c.status}</span></td>
+    <td style="font-family:monospace;font-size:11px">${ident}</td>
+    <td>$${parseFloat(c.cost_per_min_inbound||0).toFixed(4)}</td>
+    <td>$${parseFloat(c.cost_per_min_outbound||0).toFixed(4)}</td>
+    <td>${c.max_concurrent}</td>
+    <td>
+      <button class="btn btn-outline btn-sm" onclick="editCarrier(${c.id})">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteCarrier(${c.id})">Del</button>
+    </td>
+  </tr>`;
+  }).join('');
+}
+
+function toggleCarrierFields() {
+  const t = document.getElementById('c-type').value;
+  document.getElementById('telnyx-fields').style.display = t==='telnyx'?'block':'none';
+  document.getElementById('twilio-fields').style.display = t==='twilio'?'block':'none';
+  document.getElementById('sip-fields').style.display = t==='sip'?'block':'none';
+}
+
+function openCarrierModal(c=null) {
+  document.getElementById('carrier-modal-title').textContent = c ? 'Edit Carrier' : 'Add Carrier';
+  document.getElementById('carrier-edit-id').value = c ? c.id : '';
+  document.getElementById('c-name').value = c?.name || '';
+  document.getElementById('c-type').value = c?.type || 'telnyx';
+  document.getElementById('c-apikey').value = c?.api_key || '';
+  document.getElementById('c-appid').value = c?.telnyx_app_id || '';
+  document.getElementById('c-twsid').value = c?.twilio_account_sid || '';
+  document.getElementById('c-twtoken').value = c?.twilio_auth_token || '';
+  document.getElementById('c-siphost').value = c?.sip_host || '';
+  document.getElementById('c-sipuser').value = c?.sip_username || '';
+  document.getElementById('c-sippass').value = c?.sip_password || '';
+  document.getElementById('c-sipport').value = c?.sip_port || 5060;
+  // If editing an existing BYOC carrier, disable auto-provision (already provisioned)
+  const byocCheckbox = document.getElementById('c-byoc');
+  if (c && c.telnyx_connection_id) {
+    byocCheckbox.checked = false;
+    byocCheckbox.disabled = true;
+  } else {
+    byocCheckbox.checked = true;
+    byocCheckbox.disabled = false;
+  }
+  document.getElementById('c-costin').value = c?.cost_per_min_inbound || '';
+  document.getElementById('c-costout').value = c?.cost_per_min_outbound || '';
+  document.getElementById('c-maxconc').value = c?.max_concurrent || 50;
+  document.getElementById('c-status').value = c?.status || 'active';
+  document.getElementById('c-notes').value = c?.notes || '';
+  toggleCarrierFields();
+  document.getElementById('carrier-modal').classList.add('show');
+}
+
+function editCarrier(id) {
+  const c = carriersCache.find(x => x.id === id);
+  if (c) openCarrierModal(c);
+}
+
+async function saveCarrier() {
+  const id = document.getElementById('carrier-edit-id').value;
+  const type = document.getElementById('c-type').value;
+  const body = {
+    name: document.getElementById('c-name').value,
+    type: type,
+    api_key: document.getElementById('c-apikey').value || null,
+    telnyx_app_id: document.getElementById('c-appid').value || null,
+    twilio_account_sid: document.getElementById('c-twsid').value || null,
+    twilio_auth_token: document.getElementById('c-twtoken').value || null,
+    cost_per_min_inbound: parseFloat(document.getElementById('c-costin').value) || 0,
+    cost_per_min_outbound: parseFloat(document.getElementById('c-costout').value) || 0,
+    max_concurrent: parseInt(document.getElementById('c-maxconc').value) || 50,
+    status: document.getElementById('c-status').value,
+    notes: document.getElementById('c-notes').value
+  };
+  if (type === 'sip') {
+    body.sip_host = document.getElementById('c-siphost').value || null;
+    body.sip_username = document.getElementById('c-sipuser').value || null;
+    body.sip_password = document.getElementById('c-sippass').value || null;
+    body.sip_port = parseInt(document.getElementById('c-sipport').value) || 5060;
+    // BYOC auto-provision flag (only for NEW sip carriers, not edits of already-provisioned ones)
+    if (!id) {
+      body.use_telnyx_byoc = document.getElementById('c-byoc').checked;
+    }
+  }
+  if (!body.name) { toast('Carrier name is required', 'error'); return; }
+  const btn = document.querySelector('#carrier-modal .btn-primary');
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = type === 'sip' && body.use_telnyx_byoc ? 'Provisioning Telnyx...' : 'Saving...';
+  try {
+    const res = await api('/phone/carriers' + (id ? '/'+id : ''), {method: id?'PUT':'POST', body: JSON.stringify(body)});
+    if (res.success) {
+      toast(id ? 'Carrier updated' : 'Carrier added');
+      closeModal('carrier-modal');
+      loadCarriers();
+      // If BYOC was auto-provisioned, show the credentials modal so user can copy them to vendor portal
+      if (res.byoc) {
+        showBYOCCredentials(res.byoc, res.carrier);
+      }
+    } else {
+      toast(res.error || 'Failed', 'error');
+    }
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+}
+
+// ============ BYOC credentials display ============
+function showBYOCCredentials(byoc, carrier) {
+  const modal = document.getElementById('byoc-modal');
+  if (!modal) return;
+  document.getElementById('byoc-carrier-name').textContent = (carrier && carrier.name) || 'VoIP Vendor';
+
+  // Inbound (Telnyx-generated creds to paste into vendor portal)
+  const ib = byoc.inbound || {};
+  document.getElementById('byoc-sip-host').value = ib.sip_host || '';
+  document.getElementById('byoc-sip-port').value = ib.sip_port || 5060;
+  document.getElementById('byoc-sip-user').value = ib.sip_username || '';
+  document.getElementById('byoc-sip-pass').value = ib.sip_password || '';
+  document.getElementById('byoc-conn-id').textContent = ib.telnyx_connection_id || '';
+
+  // Outbound (status of FQDN Connection + OVP)
+  const ob = byoc.outbound || {};
+  const outboundSection = document.getElementById('byoc-outbound-section');
+  if (ob.configured) {
+    outboundSection.style.display = 'block';
+    document.getElementById('byoc-outbound-status').innerHTML = '&#9989; Outbound configured';
+    document.getElementById('byoc-outbound-status').style.color = 'var(--green)';
+    document.getElementById('byoc-outbound-host').textContent = (ob.vendor_sip_host || '') + ':' + (ob.vendor_sip_port || 5060);
+    document.getElementById('byoc-outbound-user').textContent = ob.vendor_sip_username || '(none / IP-auth)';
+    document.getElementById('byoc-outbound-conn').textContent = ob.telnyx_outbound_connection_id || '';
+    document.getElementById('byoc-outbound-ovp').textContent = ob.telnyx_ovp_id || '';
+  } else if (ob.error) {
+    outboundSection.style.display = 'block';
+    document.getElementById('byoc-outbound-status').innerHTML = '&#9888; Outbound provision failed: ' + ob.error;
+    document.getElementById('byoc-outbound-status').style.color = 'var(--orange)';
+    document.getElementById('byoc-outbound-host').textContent = '-';
+    document.getElementById('byoc-outbound-user').textContent = '-';
+    document.getElementById('byoc-outbound-conn').textContent = '-';
+    document.getElementById('byoc-outbound-ovp').textContent = '-';
+  } else {
+    outboundSection.style.display = 'block';
+    document.getElementById('byoc-outbound-status').innerHTML = '&#8505; No outbound &mdash; vendor SIP host was not provided. Add it later to enable outbound through this carrier.';
+    document.getElementById('byoc-outbound-status').style.color = 'var(--text2)';
+    document.getElementById('byoc-outbound-host').textContent = '-';
+    document.getElementById('byoc-outbound-user').textContent = '-';
+    document.getElementById('byoc-outbound-conn').textContent = '-';
+    document.getElementById('byoc-outbound-ovp').textContent = '-';
+  }
+
+  document.getElementById('byoc-webhook').value = byoc.webhook_url || '';
+  modal.classList.add('show');
+}
+
+function copyBYOCField(elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  el.select();
+  navigator.clipboard.writeText(el.value).then(() => {
+    toast('Copied to clipboard');
+  }).catch(() => {
+    document.execCommand('copy');
+    toast('Copied to clipboard');
+  });
+}
+
+async function deleteCarrier(id) {
+  if (!confirm('Delete this carrier?')) return;
+  const res = await api('/phone/carriers/'+id, {method:'DELETE'});
+  if (res.success) { toast('Carrier deleted'); loadCarriers(); }
+  else toast(res.error || 'Failed', 'error');
+}
+
+// ============ DIDs ============
+async function loadDIDs() {
+  const [d, cr, ca] = await Promise.all([api('/phone/dids'), api('/phone/carriers'), api('/campaigns')]);
+  carriersCache = cr.carriers || [];
+  campaignsCache = ca.campaigns || [];
+  const dids = d.dids || [];
+  const tb = document.getElementById('dids-table');
+  const em = document.getElementById('dids-empty');
+  if (!dids.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = dids.map(d => `<tr>
+    <td style="font-family:monospace">${esc(d.number)}</td>
+    <td>${esc(carriersCache.find(c=>c.id===d.carrier_id)?.name||'-')}</td>
+    <td>${esc(campaignsCache.find(c=>c.id===d.campaign_id)?.name||'-')}</td>
+    <td>${esc(d.label||'-')}</td>
+    <td>${d.type}</td>
+    <td>$${parseFloat(d.monthly_cost||0).toFixed(2)}</td>
+    <td><span class="badge ${d.status}">${d.status}</span></td>
+    <td>
+      <button class="btn btn-outline btn-sm" onclick="editDID(${d.id})">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteDID(${d.id})">Del</button>
+    </td>
+  </tr>`).join('');
+  window.__didsCache = dids;
+}
+
+function openDIDModal(d=null) {
+  document.getElementById('did-modal-title').textContent = d ? 'Edit DID' : 'Add DID';
+  document.getElementById('did-edit-id').value = d ? d.id : '';
+  document.getElementById('d-number').value = d?.number || '';
+  document.getElementById('d-label').value = d?.label || '';
+  document.getElementById('d-type').value = d?.type || 'tracking';
+  document.getElementById('d-cost').value = d?.monthly_cost || '';
+  document.getElementById('d-status').value = d?.status || 'active';
+  // Populate carrier/campaign selects
+  const cs = document.getElementById('d-carrier');
+  cs.innerHTML = carriersCache.map(c => `<option value="${c.id}" ${d?.carrier_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  const cp = document.getElementById('d-campaign');
+  cp.innerHTML = '<option value="">-- None --</option>' + campaignsCache.map(c => `<option value="${c.id}" ${d?.campaign_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  document.getElementById('did-modal').classList.add('show');
+}
+
+function editDID(id) {
+  const d = (window.__didsCache||[]).find(x=>x.id===id);
+  if (d) openDIDModal(d);
+}
+
+async function saveDID() {
+  const id = document.getElementById('did-edit-id').value;
+  const body = {
+    number: document.getElementById('d-number').value,
+    carrier_id: parseInt(document.getElementById('d-carrier').value) || null,
+    campaign_id: parseInt(document.getElementById('d-campaign').value) || null,
+    label: document.getElementById('d-label').value,
+    type: document.getElementById('d-type').value,
+    monthly_cost: parseFloat(document.getElementById('d-cost').value) || 0,
+    status: document.getElementById('d-status').value
+  };
+  const res = await api('/phone/dids' + (id ? '/'+id : ''), {method: id?'PUT':'POST', body: JSON.stringify(body)});
+  if (res.success) { toast(id ? 'DID updated' : 'DID added'); closeModal('did-modal'); loadDIDs(); }
+  else toast(res.error || 'Failed', 'error');
+}
+
+async function deleteDID(id) {
+  if (!confirm('Delete this DID?')) return;
+  const res = await api('/phone/dids/'+id, {method:'DELETE'});
+  if (res.success) { toast('DID deleted'); loadDIDs(); }
+  else toast(res.error || 'Failed', 'error');
+}
+
+// ============ ROUTES ============
+async function loadRoutes() {
+  const [d, ca, bu] = await Promise.all([api('/phone/routes'), api('/campaigns'), api('/buyers')]);
+  campaignsCache = ca.campaigns || [];
+  buyersCache = bu.buyers || [];
+  const routes = d.routes || [];
+  const tb = document.getElementById('routes-table');
+  const em = document.getElementById('routes-empty');
+  if (!routes.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = routes.map(r => `<tr>
+    <td>${esc(campaignsCache.find(c=>c.id===r.campaign_id)?.name||'-')}</td>
+    <td>${esc(buyersCache.find(b=>b.id===r.buyer_id)?.company||'-')}</td>
+    <td style="font-family:monospace">${esc(r.destination)}</td>
+    <td>${r.weight}</td>
+    <td>$${parseFloat(r.bid_per_call||0).toFixed(2)}</td>
+    <td>${r.daily_cap||'~'}</td>
+    <td>${r.min_duration_for_billing}s</td>
+    <td><span class="badge ${r.status}">${r.status}</span></td>
+    <td>
+      <button class="btn btn-outline btn-sm" onclick="editRoute(${r.id})">Edit</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteRoute(${r.id})">Del</button>
+    </td>
+  </tr>`).join('');
+  window.__routesCache = routes;
+}
+
+function openRouteModal(r=null) {
+  document.getElementById('route-modal-title').textContent = r ? 'Edit Route' : 'Add Buyer Route';
+  document.getElementById('r-edit-id').value = r ? r.id : '';
+  document.getElementById('r-dest').value = r?.destination || '';
+  document.getElementById('r-weight').value = r?.weight || 100;
+  document.getElementById('r-bid').value = r?.bid_per_call || '';
+  document.getElementById('r-dcap').value = r?.daily_cap || 0;
+  document.getElementById('r-mcap').value = r?.monthly_cap || 0;
+  document.getElementById('r-conc').value = r?.concurrent_cap || 10;
+  document.getElementById('r-mindur').value = r?.min_duration_for_billing || 120;
+  document.getElementById('r-priority').value = r?.priority || 1;
+  document.getElementById('r-status').value = r?.status || 'active';
+  const rc = document.getElementById('r-campaign');
+  rc.innerHTML = campaignsCache.map(c => `<option value="${c.id}" ${r?.campaign_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('');
+  const rb = document.getElementById('r-buyer');
+  rb.innerHTML = buyersCache.map(b => `<option value="${b.id}" ${r?.buyer_id===b.id?'selected':''}>${esc(b.company)}</option>`).join('');
+  document.getElementById('route-modal').classList.add('show');
+}
+
+function editRoute(id) {
+  const r = (window.__routesCache||[]).find(x=>x.id===id);
+  if (r) openRouteModal(r);
+}
+
+async function saveRoute() {
+  const id = document.getElementById('r-edit-id').value;
+  const body = {
+    campaign_id: parseInt(document.getElementById('r-campaign').value) || null,
+    buyer_id: parseInt(document.getElementById('r-buyer').value) || null,
+    destination: document.getElementById('r-dest').value,
+    weight: parseInt(document.getElementById('r-weight').value) || 100,
+    bid_per_call: parseFloat(document.getElementById('r-bid').value) || 0,
+    daily_cap: parseInt(document.getElementById('r-dcap').value) || 0,
+    monthly_cap: parseInt(document.getElementById('r-mcap').value) || 0,
+    concurrent_cap: parseInt(document.getElementById('r-conc').value) || 10,
+    min_duration_for_billing: parseInt(document.getElementById('r-mindur').value) || 120,
+    priority: parseInt(document.getElementById('r-priority').value) || 1,
+    status: document.getElementById('r-status').value
+  };
+  const res = await api('/phone/routes' + (id ? '/'+id : ''), {method: id?'PUT':'POST', body: JSON.stringify(body)});
+  if (res.success) { toast(id ? 'Route updated' : 'Route added'); closeModal('route-modal'); loadRoutes(); }
+  else toast(res.error || 'Failed', 'error');
+}
+
+async function deleteRoute(id) {
+  if (!confirm('Delete this route?')) return;
+  const res = await api('/phone/routes/'+id, {method:'DELETE'});
+  if (res.success) { toast('Route deleted'); loadRoutes(); }
+  else toast(res.error || 'Failed', 'error');
+}
+
+// ============ CALLS ============
+async function loadCalls() {
+  const d = await api('/phone/calls?limit=50');
+  const calls = d.calls || [];
+  const tb = document.getElementById('calls-table');
+  const em = document.getElementById('calls-empty');
+  if (!calls.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = calls.map(c => `<tr>
+    <td>${new Date(c.initiated_at||c.created_at).toLocaleString()}</td>
+    <td style="font-family:monospace">${esc(c.caller_number||'-')}</td>
+    <td style="font-family:monospace">${esc(c.did_number||'-')}</td>
+    <td>${esc(c.buyer_number||'-')}</td>
+    <td>${c.duration_sec}s</td>
+    <td>${c.talk_time_sec}s</td>
+    <td>${c.billable?'<span class="badge active">Yes</span>':'<span class="badge inactive">No</span>'}</td>
+    <td class="green">$${parseFloat(c.buyer_charge||0).toFixed(2)}</td>
+    <td>$${parseFloat(c.carrier_cost||0).toFixed(4)}</td>
+    <td style="color:${parseFloat(c.profit||0)>=0?'var(--green)':'var(--red)'}">$${parseFloat(c.profit||0).toFixed(2)}</td>
+    <td><span class="badge ${c.disposition==='completed'?'active':'inactive'}">${c.disposition}</span></td>
+  </tr>`).join('');
+}
+
+// ============ LIVE ============
+async function loadLive() {
+  const d = await api('/phone/calls/live');
+  const calls = d.calls || [];
+  const tb = document.getElementById('live-table');
+  const em = document.getElementById('live-empty');
+  if (!calls.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = calls.map(c => {
+    const dur = c.initiated_at ? Math.round((Date.now() - new Date(c.initiated_at).getTime())/1000) : 0;
+    return `<tr>
+      <td style="font-family:monospace;font-size:11px">${esc(c.call_sid||'-')}</td>
+      <td>${esc(c.caller_number||'-')}</td>
+      <td>${esc(c.did_number||'-')}</td>
+      <td>${esc(c.buyer_number||'-')}</td>
+      <td>${new Date(c.initiated_at).toLocaleTimeString()}</td>
+      <td>${dur}s</td>
+      <td><span class="badge active">${c.disposition}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="hangupCall('${c.call_sid}')">Hangup</button></td>
+    </tr>`;
+  }).join('');
+}
+
+async function hangupCall(sid) {
+  if (!confirm('Hang up this call?')) return;
+  const res = await api('/phone/call/'+sid+'/hangup', {method:'POST'});
+  toast(res.success ? 'Call ended' : (res.error||'Failed'), res.success ? 'success' : 'error');
+  loadLive();
+}
+
+// ============ CAMPAIGNS ============
+async function loadCampaigns() {
+  const d = await api('/campaigns');
+  const items = d.campaigns || [];
+  const tb = document.getElementById('campaigns-table');
+  const em = document.getElementById('campaigns-empty');
+  if (!items.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = items.map(c => `<tr>
+    <td>${c.id}</td>
+    <td><strong>${esc(c.name)}</strong></td>
+    <td>${esc(c.vertical||'-')}</td>
+    <td>$${parseFloat(c.payout_per_call||0).toFixed(2)}</td>
+    <td><span class="badge ${c.status}">${c.status}</span></td>
+    <td>${new Date(c.created_at).toLocaleDateString()}</td>
+  </tr>`).join('');
+}
+
+// ============ BUYERS ============
+async function loadBuyers() {
+  const d = await api('/buyers');
+  const items = d.buyers || [];
+  const tb = document.getElementById('buyers-table');
+  const em = document.getElementById('buyers-empty');
+  if (!items.length) { tb.innerHTML=''; em.style.display='block'; return; }
+  em.style.display='none';
+  tb.innerHTML = items.map(b => `<tr>
+    <td>${b.id}</td>
+    <td><strong>${esc(b.company)}</strong></td>
+    <td>${esc(b.contact_name||'-')}</td>
+    <td>${esc(b.email||'-')}</td>
+    <td>${esc(b.phone||'-')}</td>
+    <td><span class="badge ${b.status}">${b.status}</span></td>
+  </tr>`).join('');
+}
+
+// Utility
+function esc(s) { const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+// Init
+loadOverview();
+</script>
+</body>
+</html>

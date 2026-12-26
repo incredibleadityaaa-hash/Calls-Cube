@@ -1,0 +1,29 @@
+databases:
+  - name: callscubes-db
+    plan: free
+    databaseName: callscubes
+    user: callscubes
+
+services:
+  - type: web
+    name: callscubes-engine
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BOT_TOKEN
+        sync: false
+      - key: DIRECTOR_CHAT_ID
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: callscubes-db
+          property: connectionString
+      - key: SELF_URL
+        fromService:
+          name: callscubes-engine
+          type: web
+          property: host
